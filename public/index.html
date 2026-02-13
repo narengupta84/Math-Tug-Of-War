@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
+
+    <audio id="winMusic" src="https://cdn.pixabay.com/audio/2022/10/16/audio_12b5fae5b2.mp3" preload="auto"></audio>
+    <style>
+        .confetti-flower {
+            position: fixed;
+            font-size: 2.2em;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flower-fall 2.2s linear forwards;
+        }
+
+        @keyframes flower-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-60px) rotate(0deg) scale(1);
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.2;
+                transform: translateY(100vh) rotate(360deg) scale(1.2);
+            }
+        }
+    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Math Tug of War</title>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        :root {
+            --bg1: #0b1220;
+            --bg2: #132a4a;
+            --card: #0f1c33cc;
+            --line: #ffffff22;
+            --text: #eaf2ff;
+            --muted: #b9c8ff;
+            --green: #30e07a;
+            --red: #ff4d6d;
+            --yellow: #ffd34d;
+            --blue: #4da3ff;
+            --rope: #f6d28b;
+            --ropeShadow: #b8883d;
+            --kidA: #ff6bd6;
+            --kidB: #49e3ff;
+            --center: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(1100px 600px at 20% 10%, #2b7fff2a, transparent 60%),
+                radial-gradient(900px 500px at 80% 30%, #ff4ddf24, transparent 55%),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(180deg, #0b1220cc, transparent);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .title .badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: #0b1220aa;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: #0b1220aa;
+            color: var(--text);
+            padding: 8px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform .06s ease, background .2s ease, border-color .2s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: #102244cc;
+        }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #0b1220aa;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .toggle input {
+            transform: translateY(1px);
+        }
+
+        .wrap {
+            width: 100vw;
+            max-width: 100vw;
+            margin: 0;
+            padding: 0 0 24px 0;
+        }
+
+        /* Arena */
+        .arena {
+            position: relative;
+            margin: 14px 0 18px 0;
+            padding: 18px 0;
+            border-radius: 0;
+            border: none;
+            background: linear-gradient(180deg, #0f1c33bb, #0b1220bb);
+            overflow: hidden;
+            width: 100vw;
+            max-width: 100vw;
+        }
+
+        .arena::before {
+            content: "";
+            position: absolute;
+            inset: -60px -80px auto auto;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle at 30% 30%, #ffd34d40, transparent 55%);
+            filter: blur(1px);
+            transform: rotate(12deg);
+        }
+
+        .scoreRow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .scoreCard {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #0b1220aa;
+            min-width: 0;
+        }
+
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            font-weight: 900;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            box-shadow: 0 10px 18px #00000033;
+        }
+
+        .avatar.left {
+            background: radial-gradient(circle at 30% 30%, #fff, var(--kidA));
+            color: #18001b;
+        }
+
+        .avatar.right {
+            background: radial-gradient(circle at 30% 30%, #fff, var(--kidB));
+            color: #00141a;
+        }
+
+        .name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pts {
+            font-variant-numeric: tabular-nums;
+            font-weight: 900;
+            color: var(--yellow);
+        }
+
+        .midInfo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px dashed var(--line);
+            color: var(--muted);
+            background: #0b12204a;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: #0b1220aa;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .tug {
+            position: relative;
+            height: 160px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background:
+                radial-gradient(700px 250px at 50% 20%, #4da3ff1f, transparent 60%),
+                linear-gradient(180deg, #0b1220, #0e1a2f);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ground {
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 40px;
+            background: linear-gradient(180deg, #0a1220, #07101c);
+            border-top: 1px solid var(--line);
+        }
+
+        .rope {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(880px, 92%);
+            height: 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--ropeShadow), var(--rope), var(--ropeShadow));
+            box-shadow: 0 10px 18px #00000055;
+            overflow: hidden;
+        }
+
+        .rope::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(45deg, transparent 0 10px, #00000018 10px 16px);
+            opacity: .35;
+        }
+
+        .markerLine {
+            position: absolute;
+            left: 50%;
+            top: 18px;
+            bottom: 18px;
+            width: 2px;
+            background: linear-gradient(180deg, transparent, #ffffff55, transparent);
+        }
+
+        .flag {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 26px;
+            height: 26px;
+            border-radius: 10px;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--center));
+            box-shadow: 0 10px 18px #00000055;
+            border: 1px solid #ffffff55;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            color: #112;
+            transition: left .22s ease;
+            z-index: 3;
+        }
+
+        .kid {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 70px;
+            height: 70px;
+            border-radius: 22px;
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+            font-weight: 900;
+            border: 1px solid #ffffff22;
+            box-shadow: 0 16px 30px #00000055;
+            transition: left .22s ease, right .22s ease;
+            z-index: 2;
+        }
+
+        .kid.left {
+            left: 6%;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--kidA));
+            color: #18001b;
+        }
+
+        .kid.right {
+            right: 6%;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--kidB));
+            color: #00141a;
+        }
+
+        .spark {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 10px #ffd34d99;
+            pointer-events: none;
+            animation: pop .6s ease forwards;
+            z-index: 4;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: translate(0, 0) scale(.9);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .shake {
+            animation: shake .18s ease-in-out 0s 2;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(-50%, -50%) rotate(-2deg);
+            }
+
+            75% {
+                transform: translate(-50%, -50%) rotate(2deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+        }
+
+        /* Calculators */
+        .panels {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 860px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+
+            .midInfo {
+                order: 3;
+            }
+
+            .scoreRow {
+                flex-wrap: wrap;
+            }
+        }
+
+        .calc {
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #0b1220aa, #081222aa);
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            letter-spacing: .2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .calc .sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .problem {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: #0b1220aa;
+            font-weight: 1000;
+            font-size: 34px;
+            font-variant-numeric: tabular-nums;
+            user-select: none;
+            margin-bottom: 10px;
+        }
+
+        .problem .op {
+            color: var(--yellow);
+        }
+
+        .problem .eq {
+            color: #ffffff88;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ans {
+            flex: 1;
+            font-size: 18px;
+            padding: 12px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #081222cc;
+            color: var(--text);
+            outline: none;
+        }
+
+        .ans:focus {
+            border-color: #ffffff55;
+            box-shadow: 0 0 0 4px #4da3ff22;
+        }
+
+        .go {
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #163a66, #0f2b4f);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 1000;
+            letter-spacing: .2px;
+            transition: transform .06s ease, filter .2s ease;
+            user-select: none;
+            min-width: 110px;
+        }
+
+        .go:hover {
+            filter: brightness(1.08);
+        }
+
+        .go:active {
+            transform: scale(.98);
+        }
+
+        .hint {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .streak {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: #0b1220aa;
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #0b1220ee;
+            color: var(--text);
+            font-weight: 900;
+            display: none;
+            z-index: 50;
+            box-shadow: 0 16px 30px #00000066;
+        }
+
+        .winOverlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            place-items: center;
+            background: #00000077;
+            z-index: 60;
+            padding: 16px;
+        }
+
+        .winCard {
+            width: min(560px, 96%);
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, #0f1c33, #0b1220);
+            padding: 16px;
+            box-shadow: 0 28px 60px #00000088;
+            text-align: center;
+        }
+
+        .winCard h2 {
+            margin: 6px 0 4px;
+            font-size: 26px;
+        }
+
+        .winCard p {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .winBtns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="title">
+            <span style="font-size:20px;">🧮</span>
+            <span>Math Tug of War</span>
+            <span class="badge">1-digit addition</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="btnReset">🔁 Reset</button>
+            <button class="btn" id="btnNewRound">🎲 New Questions</button>
+            <label class="toggle">
+                <input type="checkbox" id="chkSound" checked />
+                🔊 Sound
+            </label>
+            <label class="toggle">
+                Type:
+                <select id="selDiff"
+                    style="background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:4px 8px;">
+                    <option value="sum">Sum (0–9 + 0–9)</option>
+                    <option value="sub">Subtract (0–9 − 0–9)</option>
+                    <option value="mul">Multiply (0–9 × 0–9)</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="arena">
+            <div class="scoreRow">
+                <div class="scoreCard" id="cardLeft">
+                    <div class="player">
+                        <div class="avatar left">🧒</div>
+                        <input class="nameInput" id="playerLeftName" value="Left Player" maxlength="12"
+                            style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 110px; text-align:left;" />
+                    </div>
+                    <div class="pts">⭐ <span id="ptsLeft">0</span></div>
+                </div>
+
+                <div class="midInfo">
+                    <span class="pill">First to pull the flag!</span>
+                    <span>Type answer + Enter</span>
+                    <span class="pill">Correct = pull your way</span>
+                </div>
+
+                <div class="scoreCard" id="cardRight">
+                    <div class="player">
+                        <div class="avatar right">👧</div>
+                        <input class="nameInput" id="playerRightName" value="Right Player" maxlength="12"
+                            style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 110px; text-align:left;" />
+                    </div>
+                    <div class="pts"><span id="ptsRight">0</span> ⭐</div>
+                </div>
+            </div>
+
+            <div class="tug" id="tug">
+                <div class="markerLine"></div>
+                <div class="rope"></div>
+
+                <div class="kid left" id="kidLeft" title="Left team">💪</div>
+                <div class="kid right" id="kidRight" title="Right team">💪</div>
+
+                <div class="flag" id="flag" title="Flag">🏁</div>
+                <div class="ground"></div>
+            </div>
+
+            <div class="panels">
+                <div class="calc" id="calcLeft">
+                    <h3>
+                        <span>Left Calculator</span>
+                        <span class="streak">🔥 Wins in a Row: <span id="streakLeft">0</span></span>
+                    </h3>
+                    <div class="sub">Solve it fast! (Enter works)</div>
+
+                    <div class="problem" id="probLeft">
+                        <span class="a">1</span><span class="op">+</span><span class="b">2</span><span
+                            class="eq">=</span><span>?</span>
+                    </div>
+
+                    <div class="row">
+                        <input class="ans" id="ansLeft" inputmode="numeric" autocomplete="off"
+                            placeholder="Type answer..." />
+                        <button class="go" id="goLeft">GO ✅</button>
+                    </div>
+
+                    <div class="hint">
+                        <span>✅ Correct: pull flag left</span>
+                        <span>❌ Wrong: pull flag right</span>
+                    </div>
+                </div>
+
+                <div class="calc" id="calcRight">
+                    <h3>
+                        <span>Right Calculator</span>
+                        <span class="streak">🔥 Wins in a Row: <span id="streakRight">0</span></span>
+                    </h3>
+                    <div class="sub">Solve it fast! (Enter works)</div>
+
+                    <div class="problem" id="probRight">
+                        <span class="a">3</span><span class="op">+</span><span class="b">4</span><span
+                            class="eq">=</span><span>?</span>
+                    </div>
+
+                    <div class="row">
+                        <input class="ans" id="ansRight" inputmode="numeric" autocomplete="off"
+                            placeholder="Type answer..." />
+                        <button class="go" id="goRight">GO ✅</button>
+                    </div>
+
+                    <div class="hint">
+                        <span>✅ Correct: pull flag right</span>
+                        <span>❌ Wrong: pull flag left</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="winOverlay" id="winOverlay">
+        <div class="winCard">
+            <div style="font-size:42px;">🏆</div>
+            <h2 id="winTitle">Winner!</h2>
+            <p id="winMsg">Nice job!</p>
+            <div class="winBtns">
+                <button class="btn" id="btnPlayAgain">🎮 Play Again</button>
+                <button class="btn" id="btnCloseWin">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // -----------------------------
+        // Game Settings
+        // -----------------------------
+        const GAME = {
+            // tug position: -MAX..+MAX (negative means left is winning)
+            pos: 0,
+            MAX: 6,        // win at -MAX or +MAX
+            STEP: 1,       // move per answer
+            pointsLeft: 0,
+            pointsRight: 0,
+            streakLeft: 0,
+            streakRight: 0,
+            sound: true,
+            diff: "sum",
+            left: { a: 0, b: 0, ans: 0 },
+            right: { a: 0, b: 0, ans: 0 }
+        };
+
+        // -----------------------------
+        // Tiny WebAudio sounds (no files needed)
+        // -----------------------------
+        function beep(type = "good") {
+            if (!GAME.sound) return;
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+
+            const now = ctx.currentTime;
+            if (type === "good") {
+                o.type = "triangle";
+                o.frequency.setValueAtTime(620, now);
+                o.frequency.exponentialRampToValueAtTime(980, now + 0.10);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            } else if (type === "bad") {
+                o.type = "sawtooth";
+                o.frequency.setValueAtTime(240, now);
+                o.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.exponentialRampToValueAtTime(0.20, now + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            } else {
+                o.type = "square";
+                o.frequency.setValueAtTime(440, now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            }
+            o.start(now);
+            o.stop(now + 0.22);
+            o.onended = () => ctx.close();
+        }
+
+        // -----------------------------
+        // Helpers
+        // -----------------------------
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function genProblem() {
+            // returns {a,b,ans}
+            let a = randInt(0, 9), b = randInt(0, 9), ans;
+            if (GAME.diff === "sum") {
+                ans = a + b;
+            } else if (GAME.diff === "sub") {
+                // Ensure non-negative answers for kids
+                if (a < b) [a, b] = [b, a];
+                ans = a - b;
+            } else if (GAME.diff === "mul") {
+                ans = a * b;
+            } else {
+                ans = a + b;
+            }
+            return { a, b, ans };
+        }
+
+        function renderProblem(side) {
+            const p = GAME[side];
+            const $prob = side === "left" ? $("#probLeft") : $("#probRight");
+            $prob.find(".a").text(p.a);
+            $prob.find(".b").text(p.b);
+            let op = "+";
+            if (GAME.diff === "sub") op = "-";
+            else if (GAME.diff === "mul") op = "×";
+            $prob.find(".op").text(op);
+        }
+
+        function newQuestions() {
+            GAME.left = genProblem();
+            GAME.right = genProblem();
+            renderProblem("left");
+            renderProblem("right");
+            $("#ansLeft").val("");
+            $("#ansRight").val("");
+        }
+
+        function showToast(msg) {
+            $("#toast").stop(true, true).text(msg).fadeIn(120).delay(800).fadeOut(220);
+        }
+
+        function sparkle(x, y) {
+            const $t = $("#tug");
+            const off = $t.offset();
+            for (let i = 0; i < 10; i++) {
+                const dx = (Math.random() * 140 - 70).toFixed(0) + "px";
+                const dy = (Math.random() * 110 - 55).toFixed(0) + "px";
+                const $s = $("<div class='spark'></div>");
+                $s.css({
+                    left: (x - off.left) + "px",
+                    top: (y - off.top) + "px",
+                    "--dx": dx,
+                    "--dy": dy
+                });
+                $t.append($s);
+                setTimeout(() => $s.remove(), 650);
+            }
+        }
+
+        function updateTugUI() {
+            // Map pos (-MAX..+MAX) to flag left % (30%..70% roughly)
+            const minPct = 28, maxPct = 72;
+            const t = (GAME.pos + GAME.MAX) / (2 * GAME.MAX); // 0..1
+            const pct = minPct + t * (maxPct - minPct);
+            $("#flag").css("left", pct + "%");
+
+            // Kids move a tiny bit too (fun effect)
+            const kidOffset = (GAME.pos / GAME.MAX) * 6; // -6..+6
+            $("#kidLeft").css("left", `calc(6% + ${kidOffset}px)`);
+            $("#kidRight").css("right", `calc(6% - ${kidOffset}px)`);
+
+            $("#ptsLeft").text(GAME.pointsLeft);
+            $("#ptsRight").text(GAME.pointsRight);
+            $("#streakLeft").text(GAME.streakLeft);
+            $("#streakRight").text(GAME.streakRight);
+        }
+
+        function win(side) {
+            const nameL = $("#playerLeftName").val() || "Left Player";
+            const nameR = $("#playerRightName").val() || "Right Player";
+            const title = side === "left" ? nameL + " Wins! 🎉" : nameR + " Wins! 🎉";
+            const msg = "Great job! Press Play Again to start a new round.";
+            $("#winTitle").text(title);
+            $("#winMsg").text(msg);
+            $("#winOverlay").fadeIn(160);
+            // Play winning music
+            const music = document.getElementById('winMusic');
+            if (music) { music.currentTime = 0; music.play(); }
+            // Flower confetti
+            for (let i = 0; i < 32; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.className = 'confetti-flower';
+                    flower.textContent = ["🌸", "🌼", "💐", "🌺", "🌻"][Math.floor(Math.random() * 5)];
+                    flower.style.left = Math.random() * 96 + 'vw';
+                    flower.style.top = '-40px';
+                    flower.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(flower);
+                    setTimeout(() => flower.remove(), 2200);
+                }, Math.random() * 800);
+            }
+            beep("win");
+        }
+
+        function resetGame() {
+            GAME.pos = 0;
+            GAME.pointsLeft = 0;
+            GAME.pointsRight = 0;
+            GAME.streakLeft = 0;
+            GAME.streakRight = 0;
+            newQuestions();
+            updateTugUI();
+            $("#winOverlay").hide();
+            showToast("Game reset! 🚀");
+        }
+
+        function checkAnswer(side) {
+            // side: "left" or "right"
+            const isLeft = side === "left";
+            const $input = isLeft ? $("#ansLeft") : $("#ansRight");
+            const raw = ($input.val() || "").toString().trim();
+
+            // only allow simple integers
+            if (!/^-?\d+$/.test(raw)) {
+                $input.addClass("shake");
+                setTimeout(() => $input.removeClass("shake"), 220);
+                showToast("Type a number 🙂");
+                return;
+            }
+
+            const val = parseInt(raw, 10);
+            const correct = val === GAME[side].ans;
+
+            // Determine tug direction:
+            // left correct => pos-- ; left wrong => pos++
+            // right correct => pos++ ; right wrong => pos--
+            let delta = 0;
+            if (isLeft) {
+                delta = correct ? -GAME.STEP : +GAME.STEP;
+            } else {
+                delta = correct ? +GAME.STEP : -GAME.STEP;
+            }
+
+            // Feedback UI
+            const $card = isLeft ? $("#cardLeft") : $("#cardRight");
+            const $otherCard = isLeft ? $("#cardRight") : $("#cardLeft");
+            $card.stop(true).css("border-color", correct ? "rgba(48,224,122,.7)" : "rgba(255,77,109,.7)");
+            $otherCard.stop(true).css("border-color", "rgba(255,255,255,.13)");
+            setTimeout(() => $card.css("border-color", "rgba(255,255,255,.13)"), 260);
+
+            // Update streak + points
+            if (correct) {
+                beep("good");
+                if (isLeft) { GAME.pointsLeft++; GAME.streakLeft++; }
+                else { GAME.pointsRight++; GAME.streakRight++; }
+                showToast("Correct! ⭐");
+            } else {
+                beep("bad");
+                if (isLeft) { GAME.streakLeft = 0; }
+                else { GAME.streakRight = 0; }
+                showToast("Oops! Try again 💡");
+            }
+
+            // Tug move
+            GAME.pos = Math.max(-GAME.MAX, Math.min(GAME.MAX, GAME.pos + delta));
+            updateTugUI();
+
+            // Sparkles at flag position
+            const flag = $("#flag")[0].getBoundingClientRect();
+            sparkle(flag.left + flag.width / 2, flag.top + flag.height / 2);
+
+            // New problem for this side only (keeps game flowing)
+            GAME[side] = genProblem();
+            renderProblem(side);
+            $input.val("").focus();
+
+            // Win check
+            if (GAME.pos === -GAME.MAX) win("left");
+            if (GAME.pos === +GAME.MAX) win("right");
+        }
+
+        // -----------------------------
+        // Wire events
+        // -----------------------------
+        $(function () {
+            newQuestions();
+            updateTugUI();
+
+            $("#chkSound").on("change", function () { GAME.sound = this.checked; });
+            $("#selDiff").on("change", function () {
+                GAME.diff = $(this).val();
+                let label = GAME.diff === "sum" ? "Sum" : (GAME.diff === "sub" ? "Subtract" : "Multiply");
+                showToast("Type: " + label);
+                newQuestions();
+            });
+
+            $("#goLeft").on("click", () => checkAnswer("left"));
+            $("#goRight").on("click", () => checkAnswer("right"));
+
+            $("#ansLeft").on("keydown", function (e) {
+                if (e.key === "Enter") checkAnswer("left");
+            });
+            $("#ansRight").on("keydown", function (e) {
+                if (e.key === "Enter") checkAnswer("right");
+            });
+
+            $("#btnReset").on("click", resetGame);
+            $("#btnNewRound").on("click", function () {
+                newQuestions();
+                showToast("New questions! 🎲");
+                beep("good");
+            });
+
+            $("#btnPlayAgain").on("click", function () {
+                $("#winOverlay").fadeOut(140);
+                resetGame();
+            });
+            $("#btnCloseWin").on("click", function () {
+                $("#winOverlay").fadeOut(140);
+            });
+
+            // Click flag = fun wiggle
+            $("#flag").on("click", function () {
+                $(this).addClass("shake");
+                setTimeout(() => $(this).removeClass("shake"), 300);
+                beep("good");
+            });
+        });
+    </script>
+</body>
+
+</html>
