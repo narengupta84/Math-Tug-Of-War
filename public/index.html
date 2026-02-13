@@ -13,8 +13,167 @@
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
 
-    <audio id="winMusic" src="https://cdn.pixabay.com/audio/2022/10/16/audio_12b5fae5b2.mp3" preload="auto"></audio>
     <style>
+        /* Hamburger menu styles for mobile */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            z-index: 100;
+            background: #0b1220cc;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            margin-left: auto;
+        }
+
+        .hamburger span {
+            height: 4px;
+            width: 26px;
+            background: var(--text);
+            margin: 3px 0;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 80vw;
+            max-width: 320px;
+            height: 100vh;
+            background: #0b1220ee;
+            box-shadow: -2px 0 16px #0008;
+            z-index: 200;
+            padding: 24px 18px 18px 18px;
+            flex-direction: column;
+            gap: 18px;
+            animation: slideIn .25s;
+        }
+
+        @keyframes slideIn {
+            from {
+                right: -100vw;
+            }
+
+            to {
+                right: 0;
+            }
+        }
+
+        .mobile-menu .btn,
+        .mobile-menu .toggle,
+        .mobile-menu select {
+            width: 100%;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .mobile-menu .close-menu {
+            position: absolute;
+            top: 10px;
+            right: 16px;
+            font-size: 2em;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .controls {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px;
+                padding: 10px 14px;
+            }
+
+            .title {
+                font-size: 1em;
+                flex-direction: row;
+                gap: 6px;
+                align-items: center;
+                flex: 1;
+            }
+
+            .title .badge {
+                font-size: 10px;
+                padding: 2px 6px;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 6px;
+                width: 100%;
+            }
+
+            .wrap,
+            .arena {
+                width: 100vw !important;
+                max-width: 100vw !important;
+                padding: 0 !important;
+            }
+
+            .arena {
+                min-width: 0;
+                padding: 6px 0 10px 0 !important;
+            }
+
+            .kid {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+            }
+
+            .flag {
+                width: 20px;
+                height: 20px;
+                font-size: 16px;
+            }
+
+            .problem {
+                font-size: 1.3em;
+                padding: 8px;
+            }
+
+            .calc {
+                padding: 8px;
+                font-size: 0.98em;
+            }
+
+            .row {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .ans,
+            .go {
+                font-size: 1em;
+                padding: 10px 8px;
+                min-width: 0;
+            }
+
+            .winCard {
+                width: 98vw;
+                padding: 8px;
+            }
+        }
+
         .confetti-flower {
             position: fixed;
             font-size: 2.2em;
@@ -185,81 +344,6 @@
             background: radial-gradient(circle at 30% 30%, #ffd34d40, transparent 55%);
             filter: blur(1px);
             transform: rotate(12deg);
-        }
-
-        .scoreRow {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-        }
-
-        .scoreCard {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px;
-            border-radius: 14px;
-            border: 1px solid var(--line);
-            background: #0b1220aa;
-            min-width: 0;
-        }
-
-        .player {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-            font-weight: 900;
-        }
-
-        .avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            font-size: 18px;
-            box-shadow: 0 10px 18px #00000033;
-        }
-
-        .avatar.left {
-            background: radial-gradient(circle at 30% 30%, #fff, var(--kidA));
-            color: #18001b;
-        }
-
-        .avatar.right {
-            background: radial-gradient(circle at 30% 30%, #fff, var(--kidB));
-            color: #00141a;
-        }
-
-        .name {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .pts {
-            font-variant-numeric: tabular-nums;
-            font-weight: 900;
-            color: var(--yellow);
-        }
-
-        .midInfo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            flex: 1;
-            padding: 10px 12px;
-            border-radius: 14px;
-            border: 1px dashed var(--line);
-            color: var(--muted);
-            background: #0b12204a;
-            font-weight: 800;
-            text-align: center;
         }
 
         .pill {
@@ -434,14 +518,6 @@
         @media (max-width: 860px) {
             .panels {
                 grid-template-columns: 1fr;
-            }
-
-            .midInfo {
-                order: 3;
-            }
-
-            .scoreRow {
-                flex-wrap: wrap;
             }
         }
 
@@ -620,7 +696,12 @@
         <div class="title">
             <span style="font-size:20px;">🧮</span>
             <span>Math Tug of War</span>
-            <span class="badge">1-digit addition</span>
+        </div>
+
+        <div class="hamburger" id="hamburgerMenu" aria-label="Open menu" tabindex="0">
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
 
         <div class="controls">
@@ -642,33 +723,27 @@
         </div>
     </div>
 
+    <div class="mobile-menu" id="mobileMenu" style="display:none;">
+        <button class="close-menu" id="closeMobileMenu" aria-label="Close menu">×</button>
+        <button class="btn" id="btnResetMobile">🔁 Reset</button>
+        <button class="btn" id="btnNewRoundMobile">🎲 New Questions</button>
+        <label class="toggle">
+            <input type="checkbox" id="chkSoundMobile" checked />
+            🔊 Sound
+        </label>
+        <label class="toggle">
+            Type:
+            <select id="selDiffMobile"
+                style="background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:4px 8px;">
+                <option value="sum">Sum (0–9 + 0–9)</option>
+                <option value="sub">Subtract (0–9 − 0–9)</option>
+                <option value="mul">Multiply (0–9 × 0–9)</option>
+            </select>
+        </label>
+    </div>
+
     <div class="wrap">
         <div class="arena">
-            <div class="scoreRow">
-                <div class="scoreCard" id="cardLeft">
-                    <div class="player">
-                        <div class="avatar left">🧒</div>
-                        <input class="nameInput" id="playerLeftName" value="Left Player" maxlength="12"
-                            style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 110px; text-align:left;" />
-                    </div>
-                    <div class="pts">⭐ <span id="ptsLeft">0</span></div>
-                </div>
-
-                <div class="midInfo">
-                    <span class="pill">First to pull the flag!</span>
-                    <span>Type answer + Enter</span>
-                    <span class="pill">Correct = pull your way</span>
-                </div>
-
-                <div class="scoreCard" id="cardRight">
-                    <div class="player">
-                        <div class="avatar right">👧</div>
-                        <input class="nameInput" id="playerRightName" value="Right Player" maxlength="12"
-                            style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 110px; text-align:left;" />
-                    </div>
-                    <div class="pts"><span id="ptsRight">0</span> ⭐</div>
-                </div>
-            </div>
 
             <div class="tug" id="tug">
                 <div class="markerLine"></div>
@@ -684,8 +759,11 @@
             <div class="panels">
                 <div class="calc" id="calcLeft">
                     <h3>
-                        <span>Left Calculator</span>
-                        <span class="streak">🔥 Wins in a Row: <span id="streakLeft">0</span></span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            🧒 <input class="nameInput" id="calcLeftName" value="Left Player" maxlength="12"
+                                style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 120px; text-align:left;" />
+                        </div>
+                        <span class="streak">⭐ Count: <span id="streakLeft">0</span></span>
                     </h3>
                     <div class="sub">Solve it fast! (Enter works)</div>
 
@@ -708,8 +786,11 @@
 
                 <div class="calc" id="calcRight">
                     <h3>
-                        <span>Right Calculator</span>
-                        <span class="streak">🔥 Wins in a Row: <span id="streakRight">0</span></span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            👧 <input class="nameInput" id="calcRightName" value="Right Player" maxlength="12"
+                                style="font-weight:900; font-size:16px; background:transparent; border:none; color:var(--text); outline:none; width: 120px; text-align:left;" />
+                        </div>
+                        <span class="streak">⭐ Count: <span id="streakRight">0</span></span>
                     </h3>
                     <div class="sub">Solve it fast! (Enter works)</div>
 
@@ -746,6 +827,10 @@
             </div>
         </div>
     </div>
+
+    <footer style="text-align: center; padding: 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); margin-top: 20px;">
+        Made with ❤️ for my kids Neev & Navya : <a href="https://narendragupta.com" target="_blank" style="color: var(--text); text-decoration: none;">Narendra Gupta</a>
+    </footer>
 
     <script>
 
@@ -882,15 +967,13 @@
             $("#kidLeft").css("left", `calc(6% + ${kidOffset}px)`);
             $("#kidRight").css("right", `calc(6% - ${kidOffset}px)`);
 
-            $("#ptsLeft").text(GAME.pointsLeft);
-            $("#ptsRight").text(GAME.pointsRight);
             $("#streakLeft").text(GAME.streakLeft);
             $("#streakRight").text(GAME.streakRight);
         }
 
         function win(side) {
-            const nameL = $("#playerLeftName").val() || "Left Player";
-            const nameR = $("#playerRightName").val() || "Right Player";
+            const nameL = $("#calcLeftName").val() || "Left Player";
+            const nameR = $("#calcRightName").val() || "Right Player";
             const title = side === "left" ? nameL + " Wins! 🎉" : nameR + " Wins! 🎉";
             const msg = "Great job! Press Play Again to start a new round.";
             $("#winTitle").text(title);
@@ -953,13 +1036,6 @@
             } else {
                 delta = correct ? +GAME.STEP : -GAME.STEP;
             }
-
-            // Feedback UI
-            const $card = isLeft ? $("#cardLeft") : $("#cardRight");
-            const $otherCard = isLeft ? $("#cardRight") : $("#cardLeft");
-            $card.stop(true).css("border-color", correct ? "rgba(48,224,122,.7)" : "rgba(255,77,109,.7)");
-            $otherCard.stop(true).css("border-color", "rgba(255,255,255,.13)");
-            setTimeout(() => $card.css("border-color", "rgba(255,255,255,.13)"), 260);
 
             // Update streak + points
             if (correct) {
@@ -1037,6 +1113,34 @@
                 $(this).addClass("shake");
                 setTimeout(() => $(this).removeClass("shake"), 300);
                 beep("good");
+            });
+
+            // Hamburger menu logic for mobile
+            const $menu = $('#mobileMenu');
+            $('#hamburgerMenu').on('click keypress', function (e) {
+                if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') {
+                    $menu.show();
+                }
+            });
+            $('#closeMobileMenu').on('click', function () { $menu.hide(); });
+
+            // Sync mobile menu controls with main controls
+            $('#btnResetMobile').on('click', function () { $('#btnReset').click(); $menu.hide(); });
+            $('#btnNewRoundMobile').on('click', function () { $('#btnNewRound').click(); $menu.hide(); });
+            $('#chkSoundMobile').prop('checked', $('#chkSound').prop('checked'));
+            $('#chkSoundMobile').on('change', function () {
+                $('#chkSound').prop('checked', this.checked).trigger('change');
+            });
+            $('#chkSound').on('change', function () {
+                $('#chkSoundMobile').prop('checked', this.checked);
+            });
+            $('#selDiffMobile').val($('#selDiff').val());
+            $('#selDiffMobile').on('change', function () {
+                $('#selDiff').val(this.value).trigger('change');
+                $menu.hide();
+            });
+            $('#selDiff').on('change', function () {
+                $('#selDiffMobile').val(this.value);
             });
         });
     </script>
